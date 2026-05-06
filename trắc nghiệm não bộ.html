@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bài Kiểm Tra Nhận Thức Não Bộ</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #f59e0b;
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Tối ưu khung hình 1080x1920 trên mobile */
+        .container {
+            width: 100%;
+            max-width: 450px; /* Tương đương chiều rộng mobile */
+            height: 100vh;
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .screen {
+            display: none;
+            padding: 30px 20px;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Màn hình bắt đầu */
+        #start-screen {
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .rules-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: left;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        /* Màn hình câu hỏi */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        #progress {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            font-size: 18px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+            background: #f1f5f9;
+        }
+
+        /* Màn hình kết thúc */
+        #end-screen {
+            justify-content: center;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+
+        .score-text {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .final-score {
+            font-size: 60px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        /* Button chung */
+        .btn-main {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-start { background: var(--secondary-color); color: white; }
+        .btn-gift { background: #10b981; color: white; }
+        .btn-retry { background: #ef4444; color: white; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <div class="logo-icon">🧠</div>
+        <h1>KIỂM TRA NÃO BỘ</h1>
+        <div class="rules-box">
+            <strong>LUẬT CHƠI:</strong><br>
+            - Có tổng cộng 15 câu hỏi trắc nghiệm.<br>
+            - Trả lời đúng từ <b>13/15 câu</b> để nhận tài liệu.<br>
+        </div>
+        <button class="btn-main btn-start" onclick="startQuiz()">BẮT ĐẦU NGAY</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="header">
+            <span id="question-number">1/15</span>
+            <div class="progress-bar"><div id="progress"></div></div>
+        </div>
+        <div class="question-text" id="question-content">Đang tải câu hỏi...</div>
+        <div class="options-container" id="options-box">
+            </div>
+    </div>
+
+    <div id="end-screen" class="screen">
+        <div id="result-icon" class="result-icon">🎉</div>
+        <div class="score-text" id="result-message">Kết quả của bạn:</div>
+        <div class="final-score" id="score-display">0/15</div>
+        
+        <div id="gift-section" class="hidden">
+            <p>Chúc mừng! Bạn đã xuất sắc vượt qua bài kiểm tra.</p>
+            <a href="https://forms.gle/i3PhYmmbmioXTanT6" class="btn-main btn-gift">NHẬN TÀI LIỆU X3 TRÍ NHỚ</a>
+        </div>
+
+        <div id="retry-section" class="hidden">
+            <p>Rất tiếc, bạn cần đạt ít nhất 13 câu đúng.</p>
+            <button class="btn-main btn-retry" onclick="resetQuiz()">LÀM LẠI BÀI</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Bán cầu não trái điều khiển tay phải.", a: ["Đúng", "Sai"], correct: 0 },
+        { q: "Bán cầu não phải điều khiển tay trái.", a: ["Đúng", "Sai"], correct: 0 },
+        { q: "Bán cầu não trái xử lý thông tin liên quan đến chữ, số và ký hiệu.", a: ["Đúng", "Sai"], correct: 0 },
+        { q: "Bán cầu não phải xử lý thông tin về hình ảnh, màu sắc, sự tưởng tượng và cấu trúc tổng thể.", a: ["Đúng", "Sai"], correct: 0 },
+        { q: "Số lượng nơron thần kinh trong não người là khoảng bao nhiêu?", a: ["42 tỷ", "25 tỷ", "86 tỷ"], correct: 2 },
+        { q: "Sự phân bổ các nơron thần kinh của mỗi người là :", a: ["Khác nhau", "Giống nhau"], correct: 0 },
+        { q: "Ở buổi học đầu tiên, bạn đã được hướng dẫn tưởng tượng hình ảnh nào sau đây?", a: ["Con thuyền màu đỏ và đèn led", "Con thuyền màu nâu và đèn giao thông", "Không nhớ"], correct: 1 },
+        { q: "Câu chuyện nào sau đây đã được nhắc đến?", a: ["Chú hề ngồi trên ghế", "Một chiếc ô tô bị nổ", "Không có câu chuyện"], correct: 0 },
+        { q: "Khi tức giận, cơ thể có thể xảy ra hiện tượng gì?", a: ["Bình thường", "Gây tổn hại bên trong cơ thể"], correct: 1 },
+        { q: "Khi căng thẳng và áp lực kéo dài, não bộ của trẻ sẽ bị ảnh hưởng như thế nào?", a: ["Học tốt hơn", "Não bị teo tóp, tổn thương"], correct: 1 },
+        { q: "Việc viết hoặc vẽ bằng hai tay có tác dụng gì đối với não bộ?", a: ["Kích hoạt cả hai bán cầu não", "Chỉ mang tính giải trí"], correct: 0 },
+        { q: "Trong những yếu tố giúp con học nhanh yếu tố nào sau đây quyết định?", a: ["Hình ảnh", "Chữ số", "Cảm xúc"], correct: 2 },
+        { q: "Ba hoạt động giúp tăng khả năng tập trung và tổ chức não bộ là gì?", a: ["Vẽ", "Chơi thể thao", "Chơi nhạc cụ", "Cả ba đáp án trên"], correct: 3 },
+        { q: "Để con ghi nhớ bài nhanh hơn, cần cải thiện yếu tố nào?", a: ["Chỉ số IQ", "Khả năng tập trung"], correct: 1 },
+        { q: "Điều tối kỵ khi dạy một người là gì?", a: ["Chỉ giảng giải một chiều, dán nhãn người học", "Hỗ trợ và đồng hành cùng người học"], correct: 0 }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('question-number').innerText = `${currentQuestionIndex + 1}/${questions.length}`;
+        document.getElementById('progress').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+        document.getElementById('question-content').innerText = q.q;
+
+        const optionsBox = document.getElementById('options-box');
+        optionsBox.innerHTML = '';
+
+        q.a.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option;
+            btn.onclick = () => selectOption(index);
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function selectOption(index) {
+        if (index === questions[currentQuestionIndex].correct) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('end-screen').classList.add('active');
+        document.getElementById('score-display').innerText = `${score}/${questions.length}`;
+
+        const giftSection = document.getElementById('gift-section');
+        const retrySection = document.getElementById('retry-section');
+        const resultIcon = document.getElementById('result-icon');
+
+        if (score >= 13) {
+            giftSection.classList.remove('hidden');
+            retrySection.classList.add('hidden');
+            resultIcon.innerText = '🏆';
+        } else {
+            retrySection.classList.remove('hidden');
+            giftSection.classList.add('hidden');
+            resultIcon.innerText = '⚠️';
+        }
+    }
+
+    function resetQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById('end-screen').classList.remove('active');
+        document.getElementById('start-screen').classList.add('active');
+    }
+</script>
+
+</body>
+</html>
